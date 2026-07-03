@@ -1,0 +1,40 @@
+public class SmartMeter {
+    private String meterId;
+    private double creditBalance;
+    private boolean valveOpen;
+
+    public SmartMeter(String meterId, double openingCreditBalance) {
+        this.meterId = meterId;
+        this.creditBalance = Math.max(0, openingCreditBalance);
+        this.valveOpen = true;
+    }
+
+    public double loadToken(double amount) {
+        if (amount > 0) {
+            creditBalance += amount;
+            valveOpen = true;
+        }
+        return creditBalance;
+    }
+
+    public boolean recordConsumption(double litres) {
+        if (!valveOpen || litres <= 0) {
+            return false;
+        }
+        double cost = litres * 50;  // UGX 50 per litre
+        if (creditBalance >= cost) {
+            creditBalance -= cost;
+            return true;
+        } else {
+            // Partial? But per spec: block if insufficient
+            creditBalance = 0;
+            valveOpen = false;
+            return false;
+        }
+    }
+
+    // Getters
+    public double getCreditBalance() { return creditBalance; }
+    public boolean isValveOpen() { return valveOpen; }
+    public String getMeterId() { return meterId; }
+}
